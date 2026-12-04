@@ -1,0 +1,17 @@
+# Easy Level 1: Simple linear path
+nb_drones: 2
+
+start_hub: start 0 0 [color=green]
+hub: waypoint1 1 0 [color=blue]
+hub: waypoint2 2 0 [color=blue]
+end_hub: goal 3 0 [color=red]
+
+connection: start-waypoint1
+connection: waypoint1-waypoint2
+connection: waypoint2-goal
+
+
+Então podemos dividir a configuração em 4 parte:
+- Parte 1: Linha que começa com # deve ser ignorada
+- Parte 2: Todas as linhas precisam começar com alguma palavra que começa em start_hub ou hub ou end_hub
+- Parte 3: Todas as linhas tem que começar com connection
