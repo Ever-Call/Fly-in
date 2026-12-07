@@ -2,7 +2,7 @@ class Zone:
     def __init__(
             self, name: str, x: int, y: int, zone_type: str = "normal",
             color: str | None = None, is_start: bool = False,
-            is_end: bool = False, max_drones: int = 1) -> None:
+            is_end: bool = False, max_drones: int | None = 1) -> None:
         self.name: str = name
         self.x = x
         self.y = y
@@ -39,3 +39,8 @@ class Graph:
             self.start_zone = zone
         elif zone.is_end:
             self.end_zone = zone
+
+    def add_connection(self, conn: Connection):
+        self.connections.append(conn)
+        conn.zone_a.connections.append(conn)
+        conn.zone_b.connections.append(conn)
