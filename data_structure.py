@@ -1,25 +1,22 @@
 class Zone:
     def __init__(
-            self, name: str, x: int, y: int, zone_type: str = "normal",
-            color: str | None = None, is_start: bool = False,
-            is_end: bool = False, max_drones: int | None = 1) -> None:
+            self, name: str, x: int, y: int) -> None:
         self.name: str = name
         self.x = x
         self.y = y
-        self.zone_type = zone_type
-        self.color = color
-        self.is_start = is_start
-        self.is_end = is_end
-        self.max_drones = max_drones
+        self.zone_type = "normal"
+        self.color: None | str = None
+        self.is_start = False
+        self.is_end = False
+        self.max_drones = 1
         self.connections: list[Connection] = []
 
 
 class Connection:
-    def __init__(self, zone_a: Zone, zone_b: Zone,
-                 max_link_capacity: int = 1) -> None:
+    def __init__(self, zone_a: Zone, zone_b: Zone) -> None:
         self.zone_a = zone_a
         self.zone_b = zone_b
-        self.max_link_capacity = max_link_capacity
+        self.max_link_capacity = 1
 
     def other_end(self, current: Zone):
         return self.zone_b if current is self.zone_a else self.zone_a

@@ -1,19 +1,20 @@
 import re
 
-from data_structure import Graph, Zone
+from data_structure import Connection, Graph, Zone
 
-KEYWORD_NB_DRONES: re.Pattern[str] = re.compile(r"\s*nb_drones:")
+NB_DRONES: re.Pattern[str] = re.compile(r"\s*nb_drones:\s+(\d+)")
 KEYWORD: re.Pattern[str] = re.compile(r"\s*(start_hub|end_hub|hub|connection):")
 # KEYWORD_CONN: re.Pattern[str] = re.compile(r"\s*connection:")
-NAME_HUB: re.Pattern[str] = re.compile(r"\s+([^\s-]+)(?=\s|$)")
+NAME_HUB: re.Pattern[str] = re.compile(r"\s+([^\s-]+)")
 COORD_HUB: re.Pattern[str] = re.compile(r"\s+(-?\d+)")
 METADATA: re.Pattern[str] = re.compile(r"(\s+\[([^\[\]]*)\])?\s*$")
 METADATA_FORMAT: re.Pattern[str] = re.compile(r"\s*([^=\s-]+=[^\s-]+\s+)+")
-METADATA_HUB_0: re.Pattern[str] = re.compile(r"(\s*zone=(normal|blocked|priority|restricted))?")
-METADATA_HUB_1: re.Pattern[str] = re.compile(r"(\s*color=)?")
+# METADATA_HUB_0: re.Pattern[str] = re.compile(r"(\s*zone=(normal|blocked|priority|restricted))?")
+# METADATA_HUB_1: re.Pattern[str] = re.compile(r"(\s*color=)?")
+METADATA_CONN: re.Pattern[str] = re.compile(r"\s*max_link_capacity=(-?\d+)\s*$")
 # META_CON: re.Pattern[str] = re.compile(r"\s+\[([^\[\]]*)\]\s*$")
-EDGE: re.Pattern[str] = re.compile(r"\s+([^-]+-[^-]+)")
-END_: re.Pattern[str] = re.compile(r"\s*$")
+EDGE: re.Pattern[str] = re.compile(r"\s+([^-\s]+)-([^-\s]+)")
+IS_END: re.Pattern[str] = re.compile(r"\s*$")
 
 
 class MapSyntaxError(Exception):
@@ -44,51 +45,60 @@ class LineScanner:
 
 
 def init_parser(graph: Graph):
-    try:
-        i = 0
-        text = ""
-        with open("test.py") as f:
-            text = f.read()
-        lines = text.splitlines()
-        while True:
-            clean_line = lines[i].split("#", 1)[0]
-            if not clean_line.strip():
-                i += 1
-                continue
-            line_scanner = LineScanner(i, clean_line)
-            nb_drones = line_scanner.consume(KEYWORD_NB_DRONES, "Keyword 'nb_drones' not found").group(1)
-            graph.nb_drones = int(nb_drones)
-            break
-        i += 1
-        while True:
-            if lines[i].startswith("#") or not lines[i].strip():
-                i += 1
-                continue
-            line_scanner = LineScanner(i, lines[i])
-            keyword = line_scanner.consume(KEYWORD, "The keyword must be one of (start_hub, hub, end_hub, connection)")
-            if keyword.group(1) in ("start_hub", "hub", "end_hub"):
-                name = line_scanner.consume(NAME_HUB, "The name must not have '-'").group(1)
-                x = line_scanner.consume(COORD_HUB, "The coordinates of x must be positive integers").group(2)
-                y = line_scanner.consume(COORD_HUB, "The coordinates of y must be positive integers").group(3)
-                metadata = line_scanner.consume(METADATA, "Metada not well defined").group(4)
+    i = 0
+    lines: list[str] = []
+    with open("test.txt") as f:
+        lines = f.read().splitlines()
+    while True:
+        clean_line = lines[i].split("#", 1)[0]
+        if not clean_line.strip():
+            i += 1
+            continue
+        line_scanner = LineScanner(i, clean_line)
+        nb_drones = line_scanner.consume(NB_DRONES, "Keyword 'nb_drones' not found").group(1)
+        graph.nb_drones = int(nb_drones)
+        break
+    i += 1
+    while True:
+        if lines[i].startswith("#") or not lines[i].strip():
+            i += 1
+            continue
+        line_scanner = LineScanner(i, lines[i])
+        keyword = line_scanner.consume(KEYWORD, "The keyword must be one of (start_hub, hub, end_hub, connection)")
+        if keyword.group(1) in ("start_hub", "hub", "end_hub"):
+            name = line_scanner.consume(NAME_HUB, "The name must not have '-'").group(1)
+            x = line_scanner.consume(COORD_HUB, "The coordinates of x must be positive integers").group(1)
+            y = line_scanner.consume(COORD_HUB, "The coordinates of y must be positive integers")
+            zone = Zone(name, int(x), int(y.group(1)))
+            if keyword.group(1) == "start_hub":
+                zone.is_start = True
+            elif keyword.group(1) == "end_hub":
+                zone.is_end = True
+            # zone.is_start = True if keyword.group(1) == "start_hub" else False
+            if not line_scanner.line[y.end()].strip():
+                metadata = line_scanner.consume(METADATA, "Metada not well defined").group(2)
+                print(metadata)
                 # dict_metadata = {key: value for item in metadata.split() for key, value in [item.split("=")]}
-                dict_metadata = {}
                 for item in metadata.split():
                     key, value = item.split("=")
                     if key == "zone" and ("normal, priority, restricted, blocked") in value:
-                        dict_metadata[key] = value
+                        zone.zone_type = value
                     elif key == "color":
-                        dict_metadata[key] = value
+                        zone.color = value
                     elif key == "max_drones" and int(value) >= 0:
-                        dict_metadata[key] = int(value)
+                        zone.max_drones = int(value)
                     else:
-                        raise Exception("Metada format incorrect")
-                graph.add_zone(Zone(name, int(x), int(y), metadata))
-                i += 1
-            if keyword.group(1) == "connection":
-                edge = line_scanner.consume(EDGE, "The edge must be 'vertex1-vertex2'").group(1)
-                metadata = line_scanner.consume(METADATA, "Metadata not well defined").group(2)
-                graph.ad
-                i += 1
-    except Exception as e:
-        print(e)
+                        raise Exception("Metadata incorrect")
+            line_scanner.consume(IS_END, "Line with too many parameters")
+            graph.add_zone(zone)
+            i += 1
+        if keyword.group(1) == "connection":
+            edge = line_scanner.consume(EDGE, "The connection must be 'zone1-zone2'")
+            zone_a = edge.group(1)
+            zone_b = edge.group(2)
+            conn = Connection(graph.zones[zone_a], graph.zones[zone_b])
+            if not line_scanner.line[edge.end()].strip():
+                metadata = line_scanner.consume(METADATA, "Metadata not well defined").group(1)
+                max_link_capacity = line_scanner.consume(METADATA_CONN, "Metadata not well defined part 2").group(1)
+                conn.max_link_capacity = int(max_link_capacity)
+            i += 1
