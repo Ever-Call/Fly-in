@@ -7,10 +7,19 @@ def main():
     try:
         graph = Graph()
         init_parser(graph)
-        print(graph)
-        print(graph.connections)
-        print(graph.zones)
+        print("nb_drones:", graph.nb_drones)
+        print("start_zone:", graph.start_zone.name)
+        print("end_zone:", graph.end_zone.name)
+        print("-------Zones-------")
+        for key in graph.zones.keys():
+            print(f"{graph.zones[key].name} [x={graph.zones[key].x} y={graph.zones[key].y} color={graph.zones[key].color} max_drones={graph.zones[key].max_drones}, zone_type={graph.zones[key].zone_type}]")
+        print("-------connections-------")
+        for conn in graph.connections:
+            print(f"{conn.zone_a.name}-{conn.zone_b.name} [max_link_capacity={conn.max_link_capacity}]")
     except Exception as e:
         print(e)
+        print(type(e))
+    except ValueError as e:
+        print("Metadata not in format expected")
 
 main()
