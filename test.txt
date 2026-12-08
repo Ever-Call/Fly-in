@@ -3,11 +3,12 @@ nb_drones: 2
   
 start_hub: start 0 0 [color=green] #dfksjdfl
 hub: waypoint1 1 0 [color=blue]
-hub: waypoint2 2 0 [color= blue]
+hub: waypoint2 2 0 [color=blue]
 end_hub: goal 3 0 [color=red]
 #dfjaslfjdsalfj
       
 connection: start-waypoint1     
 connection: waypoint1-waypoint2     #sdlkjfsdljf
 connection: waypoint2-goal
+connection: tes-sdf   # erro não manejado ainda
      

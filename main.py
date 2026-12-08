@@ -17,9 +17,9 @@ def main():
         for conn in graph.connections:
             print(f"{conn.zone_a.name}-{conn.zone_b.name} [max_link_capacity={conn.max_link_capacity}]")
     except Exception as e:
-        print(e)
-        print(type(e))
-    except ValueError as e:
-        print("Metadata not in format expected")
+        print(f"[{type(e).__name__}] {e}")
+        # print(type(e))
+    # except ValueError as e:
+    #     print("Metadata not in format expected")
 
 main()
