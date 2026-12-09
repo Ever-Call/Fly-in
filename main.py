@@ -7,6 +7,14 @@ def main():
     try:
         graph = Graph()
         init_parser(graph)
+        print_graph(graph)
+    except Exception as e:
+        print(f"[{type(e).__name__}] {e}")
+        # print(type(e))
+    # except ValueError as e:
+    #     print("Metadata not in format expected")
+
+def print_graph(graph: Graph):
         print("nb_drones:", graph.nb_drones)
         print("start_zone:", graph.start_zone.name)
         print("end_zone:", graph.end_zone.name)
@@ -16,10 +24,6 @@ def main():
         print("-------connections-------")
         for conn in graph.connections:
             print(f"{conn.zone_a.name}-{conn.zone_b.name} [max_link_capacity={conn.max_link_capacity}]")
-    except Exception as e:
-        print(f"[{type(e).__name__}] {e}")
-        # print(type(e))
-    # except ValueError as e:
-    #     print("Metadata not in format expected")
+
 
 main()

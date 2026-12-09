@@ -17,10 +17,10 @@ class Zone:
 
 
 class Connection:
-    def __init__(self, zone_a: Zone, zone_b: Zone) -> None:
-        self.zone_a = zone_a
-        self.zone_b = zone_b
-        self.max_link_capacity = 1
+    def __init__(self) -> None:
+        self.zone_a: Zone
+        self.zone_b: Zone
+        self.max_link_capacity: int = 1
 
     def other_end(self, current: Zone) -> Zone:
         return self.zone_b if current is self.zone_a else self.zone_a
@@ -52,7 +52,13 @@ class Graph:
         elif zone.is_end and self.end_zone is not None:
             raise GraphLogic(f"Error on line {line_num}: attempted to add more than 1 end_hub zone")
 
-    def add_connection(self, conn: Connection, line_num: int) -> None:
+    def add_connection(self, conn: Connection, line_num: int, zone_a: str, zone_b: str) -> None:
+        a = self.zones.get(zone_a)
+        b = self.zones.get(zone_b)
+        if a is None or b is None:
+            raise GraphLogic(f"Error on line {line_num}: zones '{zone_a}' {'exist' if a else 'not exists'} and '{zone_b}' {'exist' if b else 'not exists'}")
+        conn.zone_a = a
+        conn.zone_b = b
         if conn.zone_a is conn.zone_b:
             raise GraphLogic(f"Error on line {line_num}: Self loop not allowed on zone '{conn.zone_a.name}'")
         for existing in conn.zone_a.connections:
