@@ -68,3 +68,60 @@ class Graph:
         self.connections.append(conn)
         conn.zone_a.connections.append(conn)
         conn.zone_b.connections.append(conn)
+
+
+class FlowEdge():
+    def __init__(self, to_zone: str, capacity: int) -> None:
+        self.to_zone = to_zone
+        self.flow = 0
+        self.reverse_edge: FlowEdge
+        self.capacity = capacity
+
+
+class FlowNetwork():
+    def __init__(self, ) -> None:
+        self.adj: dict[str, list[FlowEdge]] = {}
+
+    def add_edge(self, conn: Connection):
+        a: Zone = conn.zone_a
+        b: Zone = conn.zone_b
+        edge_a_to_b = FlowEdge(a.name, a.max_drones)
+        edge_b_to_a = FlowEdge(b.name, 0)
+        edge_a_to_b.reverse_edge = edge_b_to_a
+        edge_b_to_a.reverse_edge = edge_a_to_b
+        self.adj.setdefault(a.name, []).append(edge_a_to_b)
+        self.adj.setdefault(b.name, []).append(edge_b_to_a)
+
+    def max_flow(self) -> None:
+        total_flow = 0
+        while True:
+            parent: dict[str, tuple[str, FlowEdge]] = {}
+            queue: list[str] = ["start_hub"]
+            visited: list[str] = []
+            while queue and "end_hub" not in visited:
+                u = queue.pop(0)
+                for edge in self.adj[u]:
+                    if edge.to_zone not in visited and edge.capacity > 0:
+                        visited.append(edge.to_zone)
+                        parent[edge.to_zone] = (u, edge)
+                        queue.append(edge.to_zone)
+
+            if "end_hub" not in visited:
+                raise GraphLogic("Not exist a valid path of start_hub to end_hub")
+
+            bottleneck = parent["end_hub"][1].capacity
+            curr = "end_hub"
+            while curr != "start_hub":
+                prev_zone, edge = parent[curr]
+                curr = prev_zone
+                if edge.capacity < bottleneck:
+                    bottleneck = edge.capacity
+
+            curr = "end_hub"
+            while curr != "start_hub":
+                # tem coisas erradas ainda
+                prev_zone, edge = parent[curr]
+                edge.flow += bottleneck
+                edge.capacity -= bottleneck
+                edge.reverse_edge.capacity += bottleneck
+            total_flow += bottleneck
