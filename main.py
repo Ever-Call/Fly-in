@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-from data_structure import Graph
+from data_structure import FlowNetwork, Graph
 from parser_input import init_parser
 
 
 def main():
     try:
         graph = Graph()
+        flow_network = FlowNetwork(graph.start_zone.name, graph.end_zone.name)
         init_parser(graph)
         print_graph(graph)
     except Exception as e:
